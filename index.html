@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>슈퍼 국악 마리오 어드벤처 🎮</title>
+  <style>
+    :root {
+      --sky: #70a1ff; 
+      --sky-sunset: #ff7f50; 
+      --mario-red: #ff4757;
+      --brick: #d14424;
+      --ground: #ffbe76; 
+      --grass: #2ed573; 
+      --iron: #57606f;
+      --panel-bg: #fffbf0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    html, body { 
+      margin: 0; 
+      padding: 0; 
+      min-height: 100%; 
+      font-family: 'MapleStory', 'Comic Sans MS', system-ui, sans-serif; 
+      background: linear-gradient(135deg, #fbc531 0%, #f7f1e3 50%, #f5cd79 100%); 
+      color: #2f3542; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+    }
+    
+    .app { width: 100%; max-width: 1140px; padding: 16px; text-align: center; }
+    
+    .dashboard { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      background: var(--panel-bg); 
+      color: #2f3542; 
+      padding: 16px 24px; 
+      border-radius: 24px; 
+      margin-bottom: 16px; 
+      font-weight: 900; 
+      font-size: 16px; 
+      border: 4px solid #2f3542; 
+      box-shadow: 0 8px 0 #2f3542; 
+    }
+    .score-box span { color: #ff9f43; font-size: 24px; text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff; font-weight: 900; }
+    .stage-badge { background: var(--mario-red); color: white; padding: 6px 14px; border-radius: 12px; font-weight: 900; border: 3px solid #2f3542; box-shadow: 0 4px 0 #2f3542; }
+
+    .canvas-container { position: relative; width: 1100px; height: 560px; margin: 0 auto; border-radius: 32px; overflow: hidden; border: 8px solid #2f3542; box-shadow: 0 24px 50px rgba(47, 53, 66, 0.3); }
+    canvas { display: block; background: var(--sky); }
+
+    .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; padding: 20px; }
+    
+    #startOverlay { background: linear-gradient(to bottom, #70a1ff, #1e90ff); display: flex; }
+    .title-box { background: rgba(255, 251, 240, 0.95); padding: 35px; border-radius: 32px; border: 5px dashed #ff9f43; text-align: center; color: #2f3542; box-shadow: 0 12px 0 rgba(0,0,0,0.15); }
+    .title-box h1 { font-size: 48px; margin: 0 0 12px; text-shadow: 3px 3px 0 #ffaf40; color: var(--mario-red); letter-spacing: -1px; font-weight: 900; }
+    .title-box p { font-size: 18px; font-weight: 800; color: #57606f; margin-bottom: 24px; }
+    
+    .btn-big { background: #ff4757; color: white; font-size: 24px; font-weight: 900; padding: 16px 48px; border-radius: 20px; border: 4px solid #2f3542; border-bottom: 8px solid #2f3542; cursor: pointer; transition: transform 0.1s; position: relative; z-index: 20; }
+    .btn-big:hover { transform: scale(1.05); }
+    .btn-big:active { transform: translateY(4px); border-bottom-width: 4px; }
+    .intro-hint { margin-top: 16px; font-size: 14px; color: #57606f; font-weight: bold; }
+
+    #quizOverlay { background: rgba(47, 53, 66, 0.85); display: none; }
+    
+    .quiz-box { 
+      background: #fffbf0; 
+      padding: 16px 24px; 
+      border-radius: 32px; 
+      width: 100%; 
+      max-width: 720px; 
+      border: 5px solid #ff9f43; 
+      color: #2f3542; 
+      box-shadow: 0 12px 0 #2f3542; 
+      position: relative; 
+      z-index: 20; 
+    }
+    .quiz-q { font-size: 17px; font-weight: 900; margin-bottom: 10px; color: #2f3542; line-height: 1.5; background: #ffeaa7; padding: 10px 14px; border-radius: 16px; text-align: left; border: 3px solid #2f3542; }
+    .instrument-picture-window { width: 100%; height: 120px; background: #fff; border: 4px solid #ced6e0; border-radius: 20px; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.05); }
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    
+    .choice-btn { background: #fff; border: 3px solid #2f3542; padding: 10px; border-radius: 16px; font-size: 15px; font-weight: 800; color: #2f3542; border-bottom: 6px solid #2f3542; cursor: pointer; transition: all 0.1s; }
+    .choice-btn:hover { background: #ff7f50; color: white; }
+    .choice-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+    
+    .hint-btn { background: #10ac84; color: white; font-size: 13px; font-weight: 800; padding: 6px 16px; border-radius: 12px; margin-top: 2px; display: inline-block; cursor: pointer; border: 3px solid #2f3542; box-shadow: 0 3px 0 #2f3542; }
+    .hint-text-box { background: #fffae6; border: 3px dashed #ff9f43; padding: 10px 14px; border-radius: 14px; margin-top: 8px; font-size: 14px; color: #d35400; font-weight: 700; display: none; text-align: left; }
+
+    #roundClearOverlay { background: rgba(47, 53, 66, 0.95); display: none; }
+    .clear-box h2 { font-size: 42px; color: #facc15; margin: 0 0 12px; text-shadow: 3px 3px 0 #2f3542; font-weight: 900; }
+    .clear-box p { font-size: 18px; font-weight: 700; margin-bottom: 28px; color: #f1f2f6; }
+    .split-buttons { display: flex; gap: 16px; justify-content: center; }
+    .btn-next { background: #2ed573; color: white; padding: 14px 32px; font-size: 18px; font-weight: 800; border-radius: 16px; border: 3px solid #2f3542; border-bottom: 6px solid #2f3542; cursor: pointer; }
+    .btn-quit { background: #747d8c; color: white; padding: 14px 32px; font-size: 18px; font-weight: 800; border-radius: 16px; border: 3px solid #2f3542; border-bottom: 6px solid #2f3542; cursor: pointer; }
+
+    #gameClearOverlay { background: linear-gradient(to bottom, #2ed573, #1fa855); display: none; overflow-y: auto; }
+    
+    .result-container { background: #fffbf0; border: 4px solid #2f3542; padding: 16px; border-radius: 20px; width: 90%; max-width: 850px; margin: 15px auto; box-shadow: 0 6px 0 #2f3542; color: #2f3542; max-height: 240px; overflow-y: auto; }
+    .result-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+    .result-table th, .result-table td { padding: 10px; border-bottom: 2px solid #ced6e0; }
+    .result-table th { background: #ffeaa7; font-weight: 900; }
+    .badge-o { background: #2ed573; color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 900; }
+    .badge-x { background: #ff4757; color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 900; }
+
+    .controls-guide { margin-top: 16px; font-size: 15px; color: #57606f; font-weight: 800; background: rgba(255,255,255,0.6); padding: 8px 16px; border-radius: 30px; display: inline-block; border: 2px solid rgba(0,0,0,0.05); }
+    .controls-guide kbd { background: #2f3542; color: white; padding: 3px 8px; border-radius: 6px; box-shadow: 0 3px 0 #000; font-family: monospace; margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="dashboard">
+      <div class="score-box">COIN SCORE: <span id="scoreText">0</span>점</div>
+      <div><span id="stageBadge" class="stage-badge">대기 마당</span></div>
+      <div>국악 대합주단 단원: <span id="bgmStatus" style="color:#ff9f43">기본 장단</span></div>
+    </div>
+
+    <div class="canvas-container">
+      <div class="overlay" id="startOverlay">
+        <div class="title-box">
+          <h1>SUPER KUKAK MARIO</h1>
+          <p>~ 2022 개정 음악과 성취기준 반영 국악 융합 모험 ~ 🌟</p>
+          <button class="btn-big" onclick="startGame()">MARIO START 🎬</button>
+          <div class="intro-hint">💡 스타트 버튼을 클릭하면 흥겨운 국악 모험이 시작됩니다!</div>
+        </div>
+      </div>
+
+      <div class="overlay" id="quizOverlay">
+        <div class="quiz-box">
+          <div class="quiz-q" id="quizQuestionText">❓ 문제를 읽고 알맞은 정답을 고르세요!</div>
+          <div class="instrument-picture-window" id="pictureWindow">
+            <canvas id="photoCanvas" width="240" height="130"></canvas>
+          </div>
+          <div class="choices-grid" id="quizChoices"></div>
+          <button class="hint-btn" onclick="revealHint()">💡 명창의 한마디 (힌트 보기)</button>
+          <div class="hint-text-box" id="hintTextBox"></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="roundClearOverlay">
+        <div class="clear-box">
+          <h2 id="roundClearTitle">STAGE CLEAR! 🌟</h2>
+          <p>전통 가락들을 멋지게 구출하고 있습니다! 대합주 소리가 점차 누적되어 울립니다!</p>
+          <div class="split-buttons">
+            <button class="btn-next" onclick="loadNextRound()">NEXT STAGE ➡️</button>
+            <button class="btn-quit" onclick="terminateGame()">GAME OVER 🧼</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="gameClearOverlay">
+        <div class="title-box" style="margin-top: 10px; width: 90%; max-width: 900px;">
+          <h2>THANK YOU MARIO! 🎊</h2>
+          <p style="font-size: 16px; margin-bottom: 5px; color:#2f3542; font-weight: bold;">내가 푼 국악 수수께끼 결과를 확인해봅시다!</p>
+          
+          <div class="result-container" id="reportCardContainer"></div>
+
+          <button class="btn-big" style="background:#fff; color:#2ed573; border-bottom:6px solid #cbd5e1; padding: 10px 30px; font-size: 18px;" onclick="resetToTitle()">TITLE MENU 🔄</button>
+        </div>
+      </div>
+
+      <canvas id="gameCanvas" width="1100" height="560"></canvas>
+    </div>
+
+    <div class="controls-guide">
+      조작 방법: 방향키 <kbd>←</kbd> <kbd>→</kbd> 로 좌우 이동 / <kbd>Spacebar (스페이스바)</kbd> 로 점프 구동!
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const photoCanvas = document.getElementById('photoCanvas');
+    const pCtx = photoCanvas.getContext('2d');
+
+    const CANVAS_W = 1100;
+    const CANVAS_H = 560;
+    const GROUND_Y = 490; 
+
+    let currentRound = 1;
+    let score = 0;
+    
+    let globalUnlockedInstruments = {
+      "장구": false, "가야금": false, "꽹과리": false, "북": false,   
+      "징": false, "해금": false, "대금": false, "단소": false
+    };
+
+    const realInstrumentSounds = {
+      "장구": new Audio("audio/janggu.mp3"),
+      "가야금": new Audio("audio/gayageum.mp3"),
+      "꽹과리": new Audio("audio/kkwaenggwari.mp3"),
+      "북": new Audio("audio/buk.mp3"),
+      "징": new Audio("audio/jing.mp3"),
+      "해금": new Audio("audio/haegeum.mp3"),
+      "대금": new Audio("audio/daegeum.mp3"),
+      "단소": new Audio("audio/danso.mp3")
+    };
+
+    for (let key in realInstrumentSounds) {
+      realInstrumentSounds[key].preload = "auto";
+    }
+
+    let isQuizTime = false;
+    let isRoundIntermission = false;
+    let gameStarted = false; 
+    const activeKeys = {};
+
+    let cameraX = 0;
+    const worldWidth = 2800; 
+    const mario = { x: 100, y: 200, width: 32, height: 44, speed: 4.5, gravity: 0.55, velocity: 0, jumpPower: -14, isGrounded: false };
+
+    let grounds = [];
+    let platforms = [];
+    let quizBlocks = [];
+    let pipes = [];
+    let usedQuizIds = [];
+    let studentExamHistory = [];
+
+    // 💡 [조작 키 입력 감지 긴급 수리] 이벤트 수집 버퍼 구조의 충돌을 원천 해결했습니다!
+    window.addEventListener('keydown', e => {
+      if (['ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key) || e.code === 'Space') {
+        activeKeys[e.key] = true;
+        activeKeys[e.code] = true;
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('keyup', e => { 
+      activeKeys[e.key] = false; 
+      activeKeys[e.code] = false; 
+    });
+
+    function getRandomQuiz(start, end) {
+      const available = [];
+      for (let i = start; i <= end; i++) {
+        if (!usedQuizIds.includes(i)) {
+          available.push(i);
+        }
+      }
+      if (available.length === 0) {
+        usedQuizIds = usedQuizIds.filter(id => id < start || id > end);
+        for (let i = start; i <= end; i++) available.push(i);
+      }
+      const picked = available[Math.floor(Math.random() * available.length)];
+      usedQuizIds.push(picked);
+      return picked;
+    }
+
+    const quizMasterBank = [
+      { id: "장구", type: "photo", name: "장구", choices: ["장구", "거문고", "피리", "대금"], q:"양손에 채를 쥐고 잘록한 허리 모양의 통 양면 가죽을 두드려 치는 이 타악기의 이름은 무엇일까요?", hint: "양손을 동시에 치는 구음은 '덩'이며, 왼손은 궁편, 오른손은 채편을 연주합니다." },
+      { id: "가야금", type: "photo", name: "가야금", choices: ["해금", "가야금", "태평소", "징"], q:"오동나무 울림판 위에 명주실로 만든 12개의 줄을 얹고, 오른손 손가락으로 줄을 뜯거나 튕겨 맑은 소리를 내는 현악기는?", hint: "기러기발 모양의 '안족'을 조절하여 음높이를 맞춤니다." },
+      { id: "상식1", type: "text", name: "오른쪽 위에서 아래로", choices: ["왼쪽에서 오른쪽으로", "오른쪽 위에서 아래로", "아래에서 위로", "가운데에서 바깥으로"], q:"우물정(井)자 모양의 칸으로 이루어진 우리나라 최초의 악보인 '정간보'를 읽는 올바른 순서는 어느 방향일까요?", hint: "한문 책을 읽는 전통 방식과 똑같이 위에서 아래로, 그리고 오른쪽 줄에서 왼쪽 줄 순서로 읽습니다." },
+      { id: "상식2", type: "text", name: "추임새", choices: ["추임새", "시김새", "농현", "한배"], q:"민요나 판소리 공연 도중 소리꾼의 흥을 돋우기 위해 고수나 관객이 외치는 '얼씨구!', '좋다!' 같은 소리를 무엇이라고 부를까요?", hint: "노래 가사 마디 사이에 자연스럽게 추격하듯 소리를 넣어 무대와 관객의 소통을 돕습니다." },
+      { id: "상식3", type: "text", name: "토리", choices: ["토리", "장단", "구음", "시김새"], q:"각 지방 민요의 노래 특징과 사투리 같은 지역 고유의 음악적 조나 색깔을 뜻하는 단어는 무엇일까요?", hint: "지역의 특성에 따라 음을 잘게 떨거나 급하게 꺾는 독특한 특징들이 구별됩니다." },
+      { id: "상식4", type: "text", name: "메고 받는 소리", choices: ["메고 받는 소리", "독창 소리", "돌림 노래 소리", "합창 소리"], q:"전래동요 '강강술래'나 '옹헤야'처럼 한 사람이 가사를 바꾸어 앞부분을 선창하면, 여러 사람이 일정한 가사로 뒷부분을 대답하듯 부르는 가창 형식은?", hint: "앞 소리를 던지면 뒷 소리로 받아치는 국악의 소통형 구조입니다." },
+      { id: "상식5", type: "text", name: "덩 덕 쿵 덕", choices: ["덩 덕 쿵 덕", "덩-- 기덕 쿵 덕", "덩 덩 덩 덕 쿵", "쿵덕쿵덕"], q:"초등 음악에서 가장 많이 등장하는 대표적인 4박 장단인 '자진모리장단'의 기본 구음꼴은 무엇일까요?", hint: "신나고 경쾌하게 몰아치는 분위기에서 자주 연주되는 기본 리듬형입니다." },
+      { id: "상식6", type: "text", name: "시김새", choices: ["시김새", "말붙임새", "장단꼴", "토리"], q:"국악 민요나 판소리를 부를 때 노래의 멋을 살리기 위해 음을 부르르 떨거나, 위에서 아래로 꺾거나, 밀어 올리는 등의 전통 표현 기법을 뜻하는 말은?", hint: "소리를 그냥 평평하게 내지 않고 꺾거나 흔들어 맛깔스럽게 꾸며주는 장식 기법입니다." },
+      { id: "상식7", type: "text", name: "고수", choices: ["소리꾼", "고수", "창자", "관객"], q:"판소리 공연에서 소리꾼 옆에 앉아 북을 치며 장단을 맞추고 추임새를 넣어 무대를 함께 이끄는 장단 악사를 무엇이라 할까요?", hint: "'일고수 이명창'이라는 격언이 있을 정도로 소리판에서 핵심적인 역할을 수행합니다." },
+      { id: "상식8", type: "text", name: "거문고", choices: ["가야금", "거문고", "비파", "아쟁"], q:"고구려의 왕산악이 창안한 현악기로, 6개의 명주실 줄을 대나무 막대기인 '술대'로 힘차게 내리치거나 뜯어서 묵직하고 장중한 소리를 자아내는 악기는?", hint: "선비들이 즐겨 연주하였으며, 짚는 줄 뒤쪽에 괘라는 단단한 나무 받침이 고정되어 있습니다." },
+
+      { id: "꽹과리", type: "photo", name: "꽹과리", choices: ["북", "편경", "단소", "꽹과리"], q:"사물악기 중 하나로, 놋쇠로 만들어 쇠채로 치며 가장 높고 빠른 소리로 풍물놀이 대형을 지휘하는 음악적 리더 악기는?", hint: "상쇠가 담당하며 쨍쨍 소리가 나며 전체 연주자들의 속도와 박자 신호를 주도합니다." },
+      { id: "북", type: "photo", name: "북", choices: ["북", "양금", "향피리", "징"], q:"[보너스] 통나무통 양면에 가죽을 가로로 대고 가죽면을 둥둥 쳐서 깊고 웅장한 박을 짚어주는 이 타악기의 이름은?", hint: "판소리 반주 악기로 가장 흔히 사용되며 몸통 주위에 둥근 못 모양의 금속 징이 박혀 있습니다." },
+      { id: "상식9", type: "text", name: "세마치장단", choices: ["자진모리장단", "굿거리장단", "세마치장단", "휘모리장단"], q:"민요 '아리랑'이나 '도라지타령'을 부를 때 주로 맞추어 치는, '덩--기덕쿵덕' 구음의 다소 빠른 세 박자 계열 장단 이름은?", hint: "국악의 대표적인 3박 구조 장단으로 흥겹고 경쾌하게 걸어가는 느낌의 한배를 자아냅니다." },
+      { id: "상식10", type: "text", name: "농현", choices: ["농현", "시김새", "지공", "안족"], q:"가야금이나 거문고 등의 전통 현악기 연주 시, 왼손으로 줄을 짚고 아래위로 흔들거나 부드럽게 눌러 소리를 부르르 떨게 하는 국악 고유 주법은?", hint: "음의 꼬리에 맛깔스러운 여운을 주어 가락의 풍성한 손맛과 감성을 표현합니다." },
+      { id: "대금", type: "photo", name: "대금", choices: ["대금", "단소", "가야금", "나발"], q:"대나무 관에 '청'이라는 갈대 막이 붙어 있어 거칠고도 신비롭고 맑은 소리를 내며, 가로로 비껴 들고 부는 커다란 전통 관악기는 무엇일까요?", hint: "취구에 입술을 대고 부는 전통 관악기 중 가장 음역이 넓고 우렁찬 독특한 떨림이 특징입니다." },
+      { id: "상식11", type: "text", name: "야외에서 서서 연주한다", choices: ["방석에 앉아서 연주한다", "야외에서 서서 연주한다", "무대 위 의자에 앉는다", "지휘자가 앞에 서있다"], q:"전통 음악인 '풍물놀이'가 실내 무대용 앉은반 형태로 연주하는 '사물놀이'와 구분되는 가장 커다란 동작 특징은 무엇일까요?", hint: "마을 넓은 마당 야외에서 상모를 돌리고 춤을 추며 단체로 행진하는 대동 축제 예능입니다." },
+      { id: "상식12", type: "text", name: "휘모리장단", choices: ["휘모리장단", "중모리장단", "진양조장단", "굿거리장단"], q:"국악 장단 중 빠르기가 '가장 빠르며', 극적 상황이 매우 급박해지거나 농악 축제의 마지막 최고조 단계에서 폭풍처럼 몰아치며 치는 장단는?", hint: "말이 전속력으로 질주하듯 다다다닥 숨 가쁘고 빠르게 가락을 몰아칩니다." },
+      { id: "상식13", type: "text", name: "피리", choices: ["피리", "대금", "단소", "나각"], q:"대나무 대관에 겹겹이 깎은 대나무 리드(서)를 꽂아 세로로 불며, 국악 관현악 합주에서 주된 선율 흐름을 단단하게 주도하는 관악기는?", hint: "크기는 작지만 아주 다부지고 우렁찬 음색을 내어 합주단의 중심 음정을 강력하게 이끕니다." },
+      { id: "상식14", type: "text", name: "삼현육각", choices: ["사물놀이", "삼현육각", "종묘제례악", "풍물패"], q:"향피리 2개, 대금 1개, 해금 1개, 장구 1개, 북 1개로 이루어진 조선 시대 기본 악기 편성 방식을 뜻하는 단어는?", hint: "김홍도의 풍속화 무동 그림에 나오는 악기 배치 조합과 똑같습니다." },
+      { id: "상식15", type: "text", name: "한배", choices: ["한배", "음정", "토리", "구음"], q:"국악 장단의 빠르고 느린 정도나 호흡의 길이를 일컫는 전통 음악 고유 용어는 무엇일까요?", hint: "'한배가 빠르다', '한배가 느리다'라는 표현으로 템포의 속도 변화를 설명합니다." }
+    ];
+
+    window.addEventListener('click', () => {
+      if (!audioCtx || audioCtx.state === 'closed') {
+        initAudioEngine();
+      }
+    });
+
+    function buildRoundMap(round) {
+      mario.x = 100;
+      mario.y = 200;
+      mario.velocity = 0;
+      mario.isGrounded = false;
+      cameraX = 0;
+
+      if (round === 1) {
+        usedQuizIds=[];
+        const r1=[getRandomQuiz(0,9),getRandomQuiz(0,9),getRandomQuiz(0,9),getRandomQuiz(0,9)];
+        document.getElementById('stageBadge').textContent = "WORLD 1 : 자진모리 마당";
+        grounds = [
+          { x: 0,    y: GROUND_Y, width: 1100, height: 70 },
+          { x: 1250, y: GROUND_Y, width: worldWidth - 1250, height: 70 }
+        ];
+        pipes = [ { x: 520, y: GROUND_Y - 80, width: 54, height: 80 } ];
+        platforms = [
+          { x: 320, y: 360, width: 120, height: 22 },
+          { x: 700, y: 300, width: 100, height: 22 },
+          { x: 1500, y: 350, width: 160, height: 22 }
+        ];
+        quizBlocks = [
+          { x: 360, y: 230, width: 40, height: 40, active: true, poolIndex: r1[0] },
+          { x: 730, y: 180, width: 40, height: 40, active: true, poolIndex: r1[1] },
+          { x: 1560, y: 210, width: 40, height: 40, active: true, poolIndex: r1[2] },
+          { x: 1900, y: 220, width: 40, height: 40, active: true, poolIndex: r1[3] }
+        ];
+      } else if (round === 2) {
+        // 💡 r2 풀 매핑 정밀 동기화 수리 완료
+        const r2=[getRandomQuiz(10,14),getRandomQuiz(15,19),getRandomQuiz(10,14),getRandomQuiz(15,19),getRandomQuiz(10,14)];
+        document.getElementById('stageBadge').textContent = "WORLD 2 : 세마치 고개";
+        grounds =
